@@ -1,0 +1,116 @@
+{
+  "nota": "Ejemplo de plan para capas_capcut.py. Los tiempos van en segundos sobre la línea de tiempo ya cortada. Cada elemento acepta una clave «nota» libre, que la herramienta ignora. Las rutas relativas se buscan desde la carpeta de este archivo.",
+
+  "principal": {
+    "nota": "Volumen de la voz en todos los clips de la pista principal (multiplicador de CapCut; la marca usa de 3,6 a 7,1). Con «tramos» se silencia o baja una parte, que tiene que coincidir con los límites de un clip: \"tramos\": [{\"desde\": 10.067, \"hasta\": 13.033, \"volumen\": 0.0}]. También acepta recorte y velocidad, por ejemplo \"hasta\": 37.8 y \"velocidad\": 1.5, o una velocidad por clip con \"velocidades\": [1.0, 1.1, 1.0, …] (una por clip, contando después del recorte; no se usa junto con «velocidad»): primero recorta por límites de clip (tiempos de la línea original) y después acelera; con eso, TODOS los demás tiempos del plan pasan a ir en la línea de tiempo final (ver --info con --plan).",
+    "volumen": 6.0
+  },
+
+  "quitar_textos": ["Texto predeterminado"],
+
+  "color": {
+    "nota": "Panel «Ajustar» de CapCut en cada clip. Valores de −1 a 1 (el «+35» de CapCut es 0.35); lo que falta queda en 0. «compensar» suma por clip una corrección de exposición y balance de blancos medida en un cuadro (los clips HDR HLG llevan solo el look). «pistas»: principal y/o broll (las capas que no van en «flashes»).",
+    "look": {"contrast": 0.35, "saturation": 0.2, "temperature": -0.05, "sharpen": 0.1, "light_sensation": 0.15},
+    "compensar": true,
+    "pistas": ["principal", "broll"]
+  },
+
+  "textos": [
+    {
+      "nota": "Gancho de la marca: blanco sobre caja negra redondeada, arriba, 3 s.",
+      "desde": 0, "hasta": 3,
+      "texto": "Atropellan al DUEÑO de \nLA MARCA 😱",
+      "pista": "gancho",
+      "tamano": 13.9, "x": 0, "y": 0.83,
+      "color": "#FFFFFF",
+      "caja": {"color": "#000000", "alfa": 1.0, "radio": 0.3},
+      "resaltar": [{"palabra": "DUEÑO", "color": "#FFD400"}]
+    },
+    {
+      "nota": "Subtítulos de una palabra, con fundido de entrada.",
+      "desde": 3.2, "hasta": 3.6, "texto": "hermano", "pista": "subtitulos",
+      "tamano": 15, "escala": 1.3, "y": -0.45, "entrada": "fundido"
+    },
+    {
+      "desde": 3.6, "hasta": 4.1, "texto": "que les pasa", "pista": "subtitulos",
+      "tamano": 15, "escala": 1.3, "y": -0.45,
+      "entrada": {"nombre": "Aparición progresiva", "duracion": 0.15},
+      "resaltar": [{"palabra": "pasa", "color": "#FF3B30", "negrita": true}]
+    },
+    {
+      "nota": "Palabra grande con contorno y sombra, apenas girada.",
+      "desde": 5, "hasta": 6.2, "texto": "40% OFF", "pista": "palabras",
+      "tamano": 24, "y": 0.1, "rotacion": -3, "negrita": true,
+      "contorno": {"color": "#000000", "ancho": 0.08},
+      "sombra": {"color": "#000000", "alfa": 0.6, "distancia": 3, "angulo": -45, "difuminado": 0.45},
+      "entrada": "Acercamiento"
+    },
+    {
+      "nota": "Título con luz tipo LED: el brillo «DeepGlow» con otro color. Otros efectos: «neon» y «fuego».",
+      "desde": 12.5, "hasta": 14.5, "texto": "FELIZ NAVIDAD", "pista": "titulos",
+      "tamano": 20, "y": 0.45, "negrita": true,
+      "efecto": {"nombre": "glow", "color": "#00E5FF", "intensidad": 0.8, "rango": 0.5},
+      "entrada": "fundido"
+    },
+    {
+      "nota": "Se pisa con el anterior en la misma pista: la herramienta lo deja en «palabras_2» y avisa.",
+      "desde": 5.8, "hasta": 7, "texto": "SOLO HOY", "pista": "palabras", "tamano": 18, "y": -0.1
+    },
+    {
+      "nota": "Llamado a la acción en caja blanca.",
+      "desde": 9, "hasta": 12, "texto": "Comenta MARCA", "pista": "cta",
+      "tamano": 12, "y": -0.22, "color": "#111111", "caja": {"color": "#FFFFFF"},
+      "alineacion": "centro", "ancho_max": 0.8
+    }
+  ],
+
+  "capas": [
+    {
+      "nota": "Tarjeta de B-roll encima de la toma, con entrada «pop». Sin «hasta», dura lo que dure el archivo.",
+      "archivo": "medios/meme-pantalla-verde.mp4",
+      "desde": 6.5, "hasta": 8.5, "inicio_fuente": 0.5,
+      "x": 0.3, "y": 0.35, "escala": 0.55, "rotacion": 0, "opacidad": 1.0,
+      "pista": "capas", "volumen": 0,
+      "entrada_pop": {"duracion": 0.2, "desde_escala": 0.6, "rebote": 1.08}
+    },
+    {
+      "nota": "B-roll a pantalla completa: «cubrir» llena el lienzo sin franjas y «escala_hasta» hace un empuje lento. Este archivo es horizontal: en lienzo vertical se ve solo su franja central.",
+      "archivo": "medios/meme-pantalla-verde.mp4",
+      "desde": 14.5, "hasta": 16.5,
+      "pista": "broll", "ajuste": "cubrir", "escala": 1.0, "escala_hasta": 1.08
+    },
+    {
+      "nota": "Fundido encadenado: se encima 0,5 s con la anterior y entra con «fundido_entrada»; la herramienta la deja en una pista más arriba (broll_2) para que el fundido se vea. Con «fundido_salida» vuelve a la persona.",
+      "archivo": "medios/meme-pantalla-verde.mp4",
+      "desde": 16.0, "hasta": 18.0,
+      "pista": "broll", "ajuste": "cubrir", "fundido_entrada": 0.5, "fundido_salida": 0.4
+    }
+  ],
+
+  "sonidos": [
+    {"archivo": "medios/whoosh-rapido.mp3", "en": 3.2, "volumen": 0.45, "pista": "sfx"},
+    {"archivo": "medios/pop.mp3", "en": 5.0, "volumen": 0.45},
+    {
+      "nota": "Empieza mientras suena el anterior: queda solo en «sfx_2».",
+      "archivo": "medios/vine-boom.mp3", "en": 5.1, "volumen": 0.45, "duracion": 1.2
+    }
+  ],
+
+  "musica": {
+    "archivo": "medios/musica-libre.mp3",
+    "desde_fuente": 8, "volumen": 0.2, "fundido_entrada": 0.5, "fundido_salida": 1.5, "pista": "musica"
+  },
+
+  "flashes": [
+    {
+      "nota": "Si hay un corte a 2 cuadros o menos, queda como la transición «Flash blanco» de ese corte. Si no, como tarjeta blanca en la pista «flashes».",
+      "en": 4.633
+    },
+    {"nota": "Forzado como tarjeta blanca que se apaga.", "en": 9, "modo": "capa", "duracion": 0.2, "opacidad": 0.9}
+  ],
+
+  "zooms": [
+    {"nota": "Empuje lento sobre la toma principal.", "desde": 0, "hasta": 3, "escala_desde": 1.0, "escala_hasta": 1.12},
+    {"nota": "Golpe de zoom en 3 cuadros.", "desde": 5.0, "hasta": 5.1, "escala_desde": 1.0, "escala_hasta": 1.3}
+  ]
+}

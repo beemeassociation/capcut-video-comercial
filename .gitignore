@@ -1,0 +1,5 @@
+__pycache__/
+.DS_Store
+scripts/sonidos/kit/*.mp3
+scripts/sonidos/*.wav
+*.respaldo-*.json

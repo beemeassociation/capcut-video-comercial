@@ -1,0 +1,144 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"tinta","type":"color","label":"Color del trazo","default":"#E0241B"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --tinta: #e0241b;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: transparent;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .capa {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+      /* Takes the vector edge off the marker. */
+      .suave {
+        filter: blur(0.6px);
+      }
+      .tinta {
+        fill: var(--tinta);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <!-- A slow, small wobble so the line never reads as ruled. -->
+        <filter id="mano" filterUnits="userSpaceOnUse" x="-120" y="-120" width="1320" height="2160">
+          <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="2" seed="5" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1.6" data-width="1080" data-height="1920">
+      <!-- A red underline drawn by hand, left to right, across the middle of the frame. -->
+      <div id="subrayado" class="clip capa" data-start="0" data-duration="1.6" data-track-index="0" data-track-kind="graphics" data-layout-ignore>
+        <div class="capa suave">
+          <svg class="capa" width="1080" height="1920" viewBox="0 0 1080 1920">
+            <defs>
+              <mask id="m" maskUnits="userSpaceOnUse" x="-150" y="-150" width="1380" height="2220">
+                <path id="m-p" fill="none" stroke="#fff" stroke-width="40" />
+              </mask>
+            </defs>
+            <g filter="url(#mano)">
+              <g mask="url(#m)"><path id="linea" class="tinta" /></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      if (vars.tinta) document.documentElement.style.setProperty("--tinta", vars.tinta);
+
+      // Geometry -------------------------------------------------------------
+      const X0 = 220; // 640 px wide, centred
+      const X1 = 860;
+      const Y = 966;
+      const WIDTH = 14;
+      const N = 80;
+
+      const smooth = (a, b, x) => {
+        const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      // One point of the stroke at `u` (0 to 1) along it: [x, y, width].
+      const point = (u) => {
+        const x = X0 + (X1 - X0) * u;
+        // A gentle sag that climbs to the right, a small tremor and a flick up at the end.
+        const y = Y + 14 * Math.sin(Math.PI * u) - 16 * u + 1.6 * Math.sin(u * 17 + 0.4) - 10 * smooth(0.9, 1, u) * smooth(0.9, 1, u);
+        // Pressure: the pen lands firm, eases off and lifts away thin.
+        const taper = (0.45 + 0.55 * smooth(0, 0.06, u)) * (0.12 + 0.88 * (1 - smooth(0.78, 1, u)));
+        const pressure = 1 + 0.1 * Math.sin(u * 7 + 1.1);
+        return [x, y, WIDTH * taper * pressure];
+      };
+      const pts = [];
+      for (let i = 0; i <= N; i++) pts.push(point(i / N));
+
+      // A centre line plus a width at every point, as one filled shape.
+      const ribbon = (pts) => {
+        const left = [];
+        const right = [];
+        pts.forEach((p, i) => {
+          const a = pts[Math.max(i - 1, 0)];
+          const b = pts[Math.min(i + 1, pts.length - 1)];
+          let dx = b[0] - a[0];
+          let dy = b[1] - a[1];
+          const n = Math.hypot(dx, dy) || 1;
+          dx /= n;
+          dy /= n;
+          left.push([p[0] - (dy * p[2]) / 2, p[1] + (dx * p[2]) / 2]);
+          right.push([p[0] + (dy * p[2]) / 2, p[1] - (dx * p[2]) / 2]);
+        });
+        return "M" + [...left, ...right.reverse()].map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L") + "Z";
+      };
+      const spine = (pts) => "M" + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("L");
+      document.getElementById("linea").setAttribute("d", ribbon(pts));
+      document.getElementById("m-p").setAttribute("d", spine(pts));
+      // Dashes in real pixels: the capture ignores pathLength on mask paths.
+      const L = pts.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0) + 2;
+      document.getElementById("m-p").setAttribute("stroke-dasharray", `${L} ${L}`);
+      document.getElementById("m-p").setAttribute("stroke-dashoffset", L);
+
+      // Timeline -------------------------------------------------------------
+      const DRAW = 0.3; // the stroke is complete at 0.3 s
+      const END = 1.6;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#m-p", { attr: { "stroke-dashoffset": L } }, { attr: { "stroke-dashoffset": 0 }, duration: DRAW, ease: "power2.out" }, 0);
+      tl.set({}, {}, END);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

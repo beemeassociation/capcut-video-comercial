@@ -1,0 +1,62 @@
+{
+ "nota": "Ejemplo de guía para armar_plan.py. Está pensada para el palabras.json de un video de regalos de Navidad de unos 50 s, hecho con transcribir_linea.py; cambia tiempos, palabras y archivos por los de tu video. Los tiempos van en segundos sobre la línea de tiempo ya cortada. Cada objeto acepta una clave «nota», que se ignora. Los textos en pantalla usan palabras que dice quien habla, más el llamado a la acción. El banco de B-roll de este ejemplo es chico a propósito: el informe avisa cuántos segundos faltan.",
+
+ "titulo": {"texto": "¿Qué regalarle\npara NAVIDAD? 🎄", "hasta": 5.6, "efecto": "glow", "resaltar": "NAVIDAD"},
+ "gancho_hasta": 5.6,
+
+ "claves": [
+  {"palabra": "marca", "en": 6.7},
+  {"palabra": "buen", "en": 9.3, "palabras": 2, "texto": "BUEN PRECIO"},
+  {"palabra": "oversize", "en": 22.62},
+  {"palabra": "regalos", "en": 47.6, "palabras": 2, "texto": "REGALOS MARCA 🎁"}
+ ],
+
+ "principal": [
+  {"desde": 0, "hasta": 2.4, "nota": "la cara de quien habla, al empezar"},
+  {"desde": 22.0, "hasta": 23.4, "nota": "muestra la polera"},
+  {"desde": 33.22, "hasta": 36.2, "nota": "llamado a la acción"},
+  {"desde": 47.4, "hasta": 49.3, "nota": "cierre a cámara"}
+ ],
+ "objetivo_broll": 0.70,
+
+ "carpeta_broll": "broll/polera-oversize",
+ "broll": [
+  {"archivo": "IMG_1539.mov", "desde": 3.0, "hasta": 4.6, "tema": "gimnasio"},
+  {"archivo": "IMG_1539.mov", "desde": 7.5, "hasta": 9.1, "tema": "deporte"},
+  {"archivo": "IMG_1509.mov", "desde": 3.2, "hasta": 4.8},
+  {"archivo": "IMG_1511.mov", "desde": 2.0, "hasta": 3.6, "tema": "marca"},
+  {"archivo": "IMG_6972.mov", "desde": 1.6, "hasta": 3.2, "sonido": "producto", "nota": "obturador al entrar"},
+  {"archivo": "IMG_6949.MOV", "desde": 1.5, "hasta": 3.1, "tema": "oversize", "cuando": [23.4, 24.5], "sonido": "producto"},
+  {"archivo": "IMG_1522.mov", "desde": 0.6, "hasta": 2.2, "tema": "posterior", "cuando": [27.9, 29.5], "sonido": "entrada"},
+  {"archivo": "IMG_4132.mov", "desde": 1.4, "sonido": "ninguno", "nota": "sin «hasta»: se puede usar hasta el final del archivo"}
+ ],
+ "temas": [
+  {"desde": 37.5, "hasta": 44.0, "tema": "deporte", "nota": "acá habla de vida saludable: van los planos con tema «deporte»"}
+ ],
+
+ "cta": {"texto": "HAZ CLIC ACÁ 👇", "desde": 33.22, "hasta": 37.2, "campana": false},
+ "musica": {"archivo": "musica/cancion.mp3", "desde_fuente": 0, "volumen": 0.17, "nota": "opcional: sin esta clave, el video va sin música"},
+ "voz": {"objetivo_lufs": -16, "tope": 8.0},
+ "zooms_cara": [{"en": 1.0}, {"en": 34.5, "escala": 1.15}],
+ "flashes": "auto",
+ "subtitulos": "abajo",
+ "clics": "muchos",
+
+ "estilo": "normal",
+ "movimiento": "normal",
+ "claves_estilo": "resaltador",
+ "resaltador": {"color_texto": "#000000", "color_caja": "#FFFFFF", "nota": "opcional: estos son los colores por defecto; «fuente» cambia Anton por otra"},
+ "trazos": [{"en": 16.0, "tipo": "circulo", "x": 0.5, "y": 0.5, "escala": 1.0, "nota": "un círculo rojo que se dibuja sobre el B-roll; también vale \"auto\""}],
+ "color": "normal",
+
+ "entrada_claves": "ninguna",
+ "fuentes": {
+  "nota": "opcional: estas son las que van por defecto. Las rutas relativas se buscan desde la carpeta de la guía. «claves» (las voces A, B y C) solo vale con «claves_estilo»: «voces».",
+  "subtitulos": "fuentes/ApfelGrotezk-Fett.otf",
+  "titulo": "fuentes/Mattone-Black.ttf",
+  "cta": "fuentes/ApfelGrotezk-Satt.otf"
+ },
+
+ "cara": {"x0": 0.31, "x1": 0.71, "y0": 0.245, "y1": 0.41, "nota": "opcional: dónde está la cara en el video principal, en fracciones del lienzo desde arriba a la izquierda"},
+ "semilla": 7
+}

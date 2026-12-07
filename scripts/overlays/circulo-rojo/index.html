@@ -1,0 +1,194 @@
+<!doctype html>
+<html
+  lang="es"
+  data-composition-variables='[
+    {"id":"tinta","type":"color","label":"Color del trazo","default":"#E0241B"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --tinta: #e0241b;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: transparent;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .capa {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+      }
+      /* Takes the vector edge off the marker. */
+      .suave {
+        filter: blur(0.6px);
+      }
+      #trazo {
+        transform-origin: 540px 960px;
+      }
+      .tinta {
+        fill: var(--tinta);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <!-- A slow, small wobble so the line never reads as geometric. -->
+        <filter id="mano" filterUnits="userSpaceOnUse" x="-120" y="-120" width="1320" height="2160">
+          <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
+
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1.6" data-width="1080" data-height="1920">
+      <!-- A red ellipse drawn by hand around whatever sits in the middle of the frame. -->
+      <div id="circulo" class="clip capa" data-start="0" data-duration="1.6" data-track-index="0" data-track-kind="graphics" data-layout-ignore>
+        <div class="capa suave">
+          <div id="trazo" class="capa">
+            <svg class="capa" width="1080" height="1920" viewBox="0 0 1080 1920">
+              <defs>
+                <mask id="ma" maskUnits="userSpaceOnUse" x="-150" y="-150" width="1380" height="2220">
+                  <path id="ma-p" fill="none" stroke="#fff" stroke-width="36" />
+                </mask>
+                <mask id="mb" maskUnits="userSpaceOnUse" x="-150" y="-150" width="1380" height="2220">
+                  <path id="mb-p" fill="none" stroke="#fff" stroke-width="36" />
+                </mask>
+              </defs>
+              <g filter="url(#mano)">
+                <!-- The loop, then the tail that runs past where the pen started. -->
+                <g mask="url(#ma)"><path id="aro" class="tinta" /></g>
+                <g mask="url(#mb)"><path id="cola" class="tinta" /></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      if (vars.tinta) document.documentElement.style.setProperty("--tinta", vars.tinta);
+
+      // Geometry -------------------------------------------------------------
+      const CX = 540;
+      const CY = 960;
+      const RX = 303; // outer width ~620 px with the stroke
+      const RY = 183; // outer height ~380 px with the stroke
+      const TILT = (-5 * Math.PI) / 180;
+      const START = 200; // degrees: the pen lands left of centre, a little high
+      const SWEEP = 405; // one full turn plus a 45 degree overshoot
+      const SPLIT = 340; // the loop ends here and the tail takes over
+      const WIDTH = 14;
+      const STEP = 3;
+
+      const smooth = (a, b, x) => {
+        const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      // One point of the stroke at `deg` degrees into the sweep: [x, y, width].
+      const point = (deg) => {
+        const s = deg / SWEEP;
+        const th = ((START + deg) * Math.PI) / 180;
+        // Uneven radius (a hand never keeps it constant) and an outward drift,
+        // so the tail passes outside where the stroke began.
+        const k = 1 + 0.028 * Math.sin(2 * th + 0.7) + 0.014 * Math.sin(3 * th + 1.9);
+        const drift = 24 * s * s;
+        const ex = (RX * k + drift) * Math.cos(th);
+        const ey = (RY * k + drift * 0.7) * Math.sin(th);
+        const x = CX + ex * Math.cos(TILT) - ey * Math.sin(TILT);
+        const y = CY + ex * Math.sin(TILT) + ey * Math.cos(TILT);
+        // Pressure: the pen lands light, presses, and lifts off thin.
+        const taper = (0.3 + 0.7 * smooth(0, 0.07, s)) * (0.14 + 0.86 * (1 - smooth(0.84, 1, s)));
+        const pressure = 1 + 0.12 * Math.sin(s * 9 + 0.5);
+        return [x, y, WIDTH * taper * pressure];
+      };
+      const range = (a, b) => {
+        const pts = [];
+        for (let d = a; d < b; d += STEP) pts.push(point(d));
+        pts.push(point(b));
+        return pts;
+      };
+
+      // A centre line plus a width at every point, as one filled shape.
+      const ribbon = (pts) => {
+        const left = [];
+        const right = [];
+        pts.forEach((p, i) => {
+          const a = pts[Math.max(i - 1, 0)];
+          const b = pts[Math.min(i + 1, pts.length - 1)];
+          let dx = b[0] - a[0];
+          let dy = b[1] - a[1];
+          const n = Math.hypot(dx, dy) || 1;
+          dx /= n;
+          dy /= n;
+          left.push([p[0] - (dy * p[2]) / 2, p[1] + (dx * p[2]) / 2]);
+          right.push([p[0] + (dy * p[2]) / 2, p[1] - (dx * p[2]) / 2]);
+        });
+        return "M" + [...left, ...right.reverse()].map((p) => p.map((v) => v.toFixed(1)).join(",")).join("L") + "Z";
+      };
+      const spine = (pts) => "M" + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("L");
+      const length = (pts) => pts.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+
+      const loop = range(0, SPLIT);
+      const tail = range(SPLIT, SWEEP);
+      document.getElementById("aro").setAttribute("d", ribbon(loop));
+      document.getElementById("ma-p").setAttribute("d", spine(loop));
+      document.getElementById("cola").setAttribute("d", ribbon(tail));
+      document.getElementById("mb-p").setAttribute("d", spine(tail));
+      // Dashes in real pixels: the capture ignores pathLength on mask paths.
+      const LA = length(loop) + 2;
+      const LB = length(tail) + 2;
+      ["ma-p", "mb-p"].forEach((id, i) => {
+        const el = document.getElementById(id);
+        el.setAttribute("stroke-dasharray", `${[LA, LB][i]} ${[LA, LB][i]}`);
+        el.setAttribute("stroke-dashoffset", [LA, LB][i]);
+      });
+      const share = LA / (LA + LB);
+
+      // Timeline -------------------------------------------------------------
+      const DRAW = 0.35; // the stroke is complete at 0.35 s
+      const END = 1.6;
+      const tl = gsap.timeline({ paused: true });
+      const ease = gsap.parseEase("power2.out");
+
+      // One eased pen position across both pieces, set every half frame.
+      const clamp = (v) => Math.min(Math.max(v, 0), 1);
+      const STEPS = Math.round(DRAW * 60);
+      for (let i = 0; i <= STEPS; i++) {
+        const t = (i / STEPS) * DRAW;
+        const p = ease(i / STEPS);
+        tl.set("#ma-p", { attr: { "stroke-dashoffset": LA * (1 - clamp(p / share)) } }, t);
+        tl.set("#mb-p", { attr: { "stroke-dashoffset": LB * (1 - clamp((p - share) / (1 - share))) } }, t);
+      }
+
+      // A small settle while the pen moves, then it holds.
+      tl.fromTo("#trazo", { scale: 1.02 }, { scale: 1, duration: 0.55, ease: "power2.out" }, 0);
+      tl.set({}, {}, END);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
