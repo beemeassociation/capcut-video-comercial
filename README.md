@@ -4,9 +4,6 @@ Una skill para agentes de IA (Claude Code y compatibles) que **edita videos come
 
 Tú cortas el video en CapCut y dejas solo lo que va. El agente hace el resto **sobre una copia del proyecto**: B-roll a pantalla completa elegido según lo que se dice, subtítulos, efectos de sonido, música, flashes, zooms, círculos rojos dibujados a mano y el llamado a la acción. Cada cosa queda en su propia pista, así que puedes corregir a mano lo que quieras. Se entrega un proyecto de CapCut, no un video cerrado.
 
-![Antes del segundo 15, el proceso de fábrica; después, el producto puesto de cuerpo completo](capturas/broll-antes-y-despues.jpg)
-
-*B-roll elegido por la skill para un video de lanzamiento: hasta el segundo 15, el proceso sin mostrar el producto; después, el producto puesto de cuerpo completo. Ningún archivo se repite más de dos veces.*
 
 ## Qué hace
 
@@ -17,7 +14,6 @@ Tú cortas el video en CapCut y dejas solo lo que va. El agente hace el resto **
 - **Limpia versiones viejas** mandándolas a la papelera de CapCut, que se puede deshacer.
 - Trae **reglas de edición probadas** en videos reales, cada una con su porqué, y guías para **buscar sonidos**, **catalogar B-roll** y **bajar material pesado de Google Drive**.
 
-![Esquema de la pantalla: B-roll a pantalla completa, subtítulos abajo y llamado a la acción en caja roja](capturas/esquema-de-pantalla.jpg)
 
 ## Cómo funciona
 
@@ -95,4 +91,3 @@ Las pruebas de `capas_capcut.py` necesitan un borrador real de CapCut. Indica cu
 - **Trazos rojos** (`scripts/overlays/`): obra original generada por código, bajo MIT.
 - **Tipografías** (`scripts/fuentes/`): conservan su licencia SIL Open Font License 1.1, no la MIT. Los textos de licencia están junto a ellas.
 - **Sonidos y música:** no se redistribuyen. `scripts/sonidos/KIT.md` dice el origen y los derechos de cada uno. Los de MyInstants sirven solo para contenido orgánico.
-- **Capturas** (`capturas/`): cuadros de material propio de la marca, solo para ilustrar este repositorio.
